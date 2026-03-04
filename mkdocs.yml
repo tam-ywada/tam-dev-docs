@@ -1,0 +1,39 @@
+site_name: TAM 開発仕様書
+site_description: アプリ開発プロジェクト 技術仕様書ポータル
+docs_dir: projects
+theme:
+  name: material
+  language: ja
+  palette:
+    primary: indigo
+    accent: indigo
+  features:
+    - navigation.tabs        # プロジェクトをタブで切り替え
+    - navigation.top
+    - toc.integrate
+
+# ↓ 新しいプロジェクトを追加するたびにここに追記するだけ
+nav:
+  - ホーム: ../docs_top/index.md
+  - 契約書レビューツール:
+    - 概要: contract-review/docs/01_overview.md
+    - アーキテクチャ: contract-review/docs/02_architecture.md
+    - 技術スタック: contract-review/docs/03_tech-stack.md
+    - シーケンス図: contract-review/docs/04_sequence.md
+    - ユーザーストーリー: contract-review/docs/05_user-stories.md
+    - 非機能要件: contract-review/docs/06_non-functional.md
+    - セキュリティ: contract-review/docs/07_security.md
+    - データフロー: contract-review/docs/08_data-flow.md
+    - システムプロンプト: contract-review/docs/09_system-prompt.md
+    - 運用手順: contract-review/docs/10_operations.md
+    - 環境変数: contract-review/docs/11_env-vars.md
+    - 未分類メモ: contract-review/docs/99_misc.md
+  # - 次のアプリ名:                 ← 新プロジェクト追加時はここをコピーして追記
+  #   - 概要: next-app/docs/01_overview.md
+  #   - ...
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true

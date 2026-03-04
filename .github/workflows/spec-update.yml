@@ -1,0 +1,38 @@
+name: Auto Update Spec from ai-notes
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'projects/**/ai-notes/**'   # どのプロジェクトのai-notesが変わっても起動
+
+jobs:
+  update-spec:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install anthropic==0.25.0
+
+      - name: Run spec-writer via Claude API
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
+        run: python .github/scripts/spec_update.py
+
+      - name: Commit updated docs
+        run: |
+          git config user.name  "spec-writer-bot"
+          git config user.email "bot@tam-dev-docs"
+          git add projects/**/docs/
+          git diff --cached --quiet || git commit -m "docs: auto-update from ai-notes [skip ci]"
+          git push
