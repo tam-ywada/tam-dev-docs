@@ -1,9 +1,8 @@
 name: Auto Update Spec from ai-notes
 
 on:
-  push:
-    branches:
-      - main
+  pull_request:
+    types: [opened, synchronize]
     paths:
       - 'projects/**/ai-notes/**'   # どのプロジェクトのai-notesが変わっても起動
 
@@ -15,6 +14,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v3
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v4
@@ -22,11 +24,12 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install anthropic==0.25.0
+        run: pip install google-genai
 
       - name: Run spec-writer via Claude API
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BASE_REF: ${{ github.base_ref }}
         run: python .github/scripts/spec_update.py
 
       - name: Commit updated docs
@@ -34,5 +37,5 @@ jobs:
           git config user.name  "spec-writer-bot"
           git config user.email "bot@tam-dev-docs"
           git add projects/**/docs/
-          git diff --cached --quiet || git commit -m "docs: auto-update from ai-notes [skip ci]"
-          git push
+          git diff --cached --quiet || git commit -m "docs: auto-update from ai-notes"
+          git push origin HEAD:${{ github.head_ref }}

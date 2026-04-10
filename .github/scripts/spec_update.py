@@ -8,7 +8,7 @@ projects/{project-name}/ai-notes/ → projects/{project-name}/docs/
 import os
 import json
 import subprocess
-import anthropic
+from google import genai
 
 SECTION_MAP = {
     "01_overview.md":       "プロジェクト概要（目的・対象ユーザー・背景）",
@@ -27,8 +27,10 @@ SECTION_MAP = {
 
 def get_changed_ai_notes():
     """変更されたai-notesファイルを取得し、プロジェクトごとにグループ化"""
+    base_ref = os.environ.get("BASE_REF", "HEAD~1")
+    diff_target = f"origin/{base_ref}" if base_ref != "HEAD~1" else "HEAD~1"
     result = subprocess.run(
-        ["git", "diff", "HEAD~1", "--name-only"],
+        ["git", "diff", diff_target, "--name-only"],
         capture_output=True, text=True
     )
     changed = [
@@ -59,8 +61,8 @@ def read_docs(project_name):
             docs[fname] = ""
     return docs
 
-def update_docs_with_claude(notes_content, docs, project_name):
-    client = anthropic.Anthropic()
+def update_docs_with_gemini(notes_content, docs, project_name):
+    client = genai.Client()
 
     section_descriptions = "\n".join(
         [f"- {fname}: {desc}" for fname, desc in SECTION_MAP.items()]
@@ -103,13 +105,12 @@ def update_docs_with_claude(notes_content, docs, project_name):
 - コードや設定値はコードブロックで囲む
 """
 
-    response = client.messages.create(
-        model="claude-sonnet-4-20250514",
-        max_tokens=1000,
-        messages=[{"role": "user", "content": prompt}]
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
     )
 
-    result = json.loads(response.content[0].text)
+    result = json.loads(response.text)
     return result.get("updates", [])
 
 def apply_updates(updates, project_name):
@@ -137,7 +138,7 @@ def main():
                 all_notes += f"\n\n### {fpath}\n{f.read()}"
 
         docs = read_docs(project_name)
-        updates = update_docs_with_claude(all_notes, docs, project_name)
+        updates = update_docs_with_gemini(all_notes, docs, project_name)
         apply_updates(updates, project_name)
 
 if __name__ == "__main__":
